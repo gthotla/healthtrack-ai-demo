@@ -66,8 +66,10 @@ Least frequent features are visual disturbance (5.0%), dizziness (5.7%), and
 nodal skin eruptions (6.2%).
 
 Feature frequencies are the outcome of this fixed-seed generator run, not
-population-level symptom rates. No model has been trained in this project yet;
-evaluation scores will be documented after the model-comparison step.
+population-level symptom rates. The notebook includes charts for these
+distributions and model evaluation; model comparison and resulting scores are
+recorded in [`01_model_experiments.ipynb`](../notebooks/01_model_experiments.ipynb).
+It also saves regenerable model artifacts under `model/artifacts/`.
 
 ## Reproducibility
 
@@ -90,5 +92,4 @@ python -m pytest tests/test_generate_dataset.py -v
   cannot demonstrate real-world medical accuracy.
 - The label set is intentionally limited and does not cover major diseases
   comprehensively.
-- Model confidence values, once added, must not be interpreted as diagnostic
-  certainty.
+- Model confidence values must not be interpreted as diagnostic certainty.

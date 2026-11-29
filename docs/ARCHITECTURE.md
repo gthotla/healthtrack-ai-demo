@@ -1,7 +1,7 @@
 # Architecture
 
-**Status:** Proposed. This describes the intended design for the fresh
-scaffold; it is not evidence that these components have been implemented.
+**Status:** Partially implemented. Dataset generation and model experiments
+exist; the web application and inference integration remain proposed.
 
 ## Design goals
 
@@ -31,7 +31,8 @@ Flask application (healthtrack/)
 Synthetic data workflow (model/)
   ├── deterministic profile-based generator
   ├── data/ (generated, labeled CSV)
-  └── training/evaluation script → model/artifacts/ + metrics report
+  └── notebooks/01_model_experiments.ipynb
+       └── model comparison → model/artifacts/ + metrics report
 ```
 
 ## Main request flows
@@ -77,7 +78,8 @@ failed.
 
 | Location | Responsibility |
 |---|---|
-| `model/` | Synthetic data generation, training, evaluation, artifact creation |
+| `model/` | Synthetic data generation and saved model artifacts |
+| `notebooks/` | Data checks, candidate comparison, evaluation, artifact export |
 | `data/` | Generated example dataset; no patient records |
 | `healthtrack/` | Flask app factory, routes, validation, prediction adapter |
 | `templates/` | Server-rendered form, result, and saved-result views |

@@ -6,6 +6,7 @@ venv/
 .env.*
 !.env.example
 .pytest_cache/
+.ipynb_checkpoints/
 model/artifacts/
 saved_results/*.json
 *.log
