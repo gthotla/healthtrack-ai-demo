@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Recent symptom queries and saved predictions.">
+    <meta name="theme-color" content="#F7FAF8">
+    <title>HealthTrack AI — Recent queries</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#history-main">Skip to history</a>
+
+    <header class="stitch-header">
+      <div class="stitch-header-inner">
+        <a href="/" class="stitch-brand" style="text-decoration:none">
+          <span class="stitch-brand-icon" aria-hidden="true">♥</span>
+          <span class="stitch-brand-text">HealthTrack AI</span>
+        </a>
+        <div class="stitch-header-actions">
+          <span class="stitch-header-label">Recent queries</span>
+          <a href="/" class="stitch-history-btn" style="text-decoration:none">
+            <span aria-hidden="true">←</span><span>Back to checker</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="history-main" class="stitch-main">
+      <section class="stitch-intro">
+        <h1 class="stitch-headline-lg">Recent symptom queries</h1>
+        <p class="stitch-body-lg">Your past checks are stored locally on this device. Expand a query to see the full ranked probabilities.</p>
+      </section>
+
+      <div class="stitch-history-toolbar">
+        <span class="stitch-body-sm"><span id="history-count-page" class="tabular-nums">0</span> queries</span>
+        <div class="stitch-history-toolbar-actions">
+          <button id="clear-history-btn-page" type="button" class="stitch-link-btn">Clear history</button>
+          <a href="/" class="stitch-btn-secondary" style="text-decoration:none">New check</a>
+        </div>
+      </div>
+
+      <!-- Hidden legacy ids for JS compatibility -->
+      <span id="history-count" hidden>0</span>
+      <div id="history-panel" hidden></div>
+      <div id="history-list" hidden></div>
+      <button id="close-history-btn" hidden></button>
+      <button id="clear-history-btn" hidden></button>
+      <div id="catalog-loading" hidden></div>
+
+      <div id="history-page" class="stitch-history-page">
+        <div id="history-list-page" class="stitch-history-list"></div>
+        <div id="history-empty" class="stitch-card" style="text-align:center; color:var(--on-surface-variant)" hidden>
+          <p class="stitch-body-md">No past symptom queries yet.</p>
+          <p class="stitch-body-sm">Run a check on the symptom checker to see it here.</p>
+          <a href="/" class="stitch-btn-primary" style="text-decoration:none; margin:12px auto 0; display:inline-flex">Go to checker</a>
+        </div>
+      </div>
+    </main>
+
+    <footer class="stitch-footer">
+      <span>HealthTrack AI — Educational demo</span>
+      <span>All history is stored locally. Not medical advice.</span>
+    </footer>
+  </body>
+</html>

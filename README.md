@@ -1,71 +1,126 @@
 # HealthTrack AI Demo
 
-A learning prototype for exploring symptom-to-condition suggestions with a
-small, reproducible synthetic dataset. It is intended to help a user organize
+A learning prototype that turns selected symptoms into ranked condition
+suggestions using a locally loaded model. It is intended to help organize
 symptoms before speaking with a healthcare professional; it is not a diagnosis
 or a replacement for medical care.
 
-> **Project status:** The synthetic data generator, data checks, and model
-> experiment notebook are implemented. The Flask application and prediction
-> integration are still pending.
+## Project status
 
-## Planned project structure
+The synthetic dataset workflow, Flask JSON API, browser symptom form, prediction
+results, and saved-result lookup are implemented.
 
-```text
-healthtrack-ai-demo/
-├── data/          # Generated synthetic dataset
-├── healthtrack/   # Flask application and prediction integration
-├── model/         # Dataset generation, training, and evaluation
-├── notebooks/     # Interactive model experiment and evaluation
-├── static/        # CSS and browser JavaScript
-├── templates/     # Server-rendered HTML templates
-├── tests/         # Unit and route acceptance tests
-├── docs/          # Architecture and dataset documentation
-└── README.md      # Project overview and eventual run instructions
-```
+## Quick start
 
-## Project documents
-
-- [Architecture](./docs/ARCHITECTURE.md) — proposed components and data flows.
-- [Dataset specification](./docs/DATASET.md) — schema, generation rules, and
-  observed distribution.
-- [Model experiments](./notebooks/01_model_experiments.ipynb) — data checks,
-  distribution charts, candidate comparison, evaluation charts, and artifact
-  export.
-
-## Run the data and model workflow
-
-From the project root, install the dependencies and regenerate the CSV:
+From the project root, install the dependencies:
 
 ```powershell
 python -m pip install -r requirements.txt
-python model/generate_dataset.py
 ```
 
-Open `notebooks/01_model_experiments.ipynb` in VS Code or Jupyter and run all
-cells. To execute it from the terminal and save the outputs:
+Train the model artifacts used by the API:
 
 ```powershell
-jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=300 notebooks/01_model_experiments.ipynb
+python model/train.py
 ```
 
-The notebook writes the selected model and metrics under `model/artifacts/`.
-Those generated artifacts are ignored by Git and can be recreated by rerunning
-the notebook.
+The script fits the Jaccard KNN selected in the model notebook using the
+complete synthetic dataset and writes the model and metadata under
+`model/artifacts/`. To recreate the dataset first, run
+`python model/generate_dataset.py`. The notebook is for comparing model
+approaches and reviewing the data; running it is not required to start the API.
 
-## Planned implementation sequence
+Start the application:
 
-1. Define and generate the synthetic dataset. **Done.**
-2. Validate and document the data distribution. **Done.**
-3. Train and compare simple classifiers; record reproducible metrics. **Done in
-   the experiment notebook.**
-4. Implement the prediction service and Flask routes.
-5. Build the symptom form, results, and save flow.
-6. Add remaining acceptance tests, improve the UI, and verify the full flow.
+```powershell
+python -m flask --app healthtrack run --debug
+```
+
+Open `http://127.0.0.1:5000` to use the browser app. Select symptoms and choose
+**See possible conditions** to view up to five suggestions. Use **Save these
+results** to store a result locally; the generated result ID can be used to
+reopen it later. The API is also available at the endpoints below.
+
+Saved results are stored locally in `instance/healthtrack.sqlite3`. Both model
+artifacts and the SQLite database are generated locally and ignored by Git.
+
+## API
+
+All endpoints use JSON. Prediction requests must send
+`Content-Type: application/json`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/health` | Check that the API process is responding |
+| `GET` | `/api/symptoms` | Return the supported symptom identifiers |
+| `POST` | `/api/predictions` | Return ranked condition suggestions |
+| `POST` | `/api/results` | Recompute and save a result in SQLite |
+| `GET` | `/api/results/<id>` | Retrieve one saved result |
+
+Prediction request:
+
+```json
+{
+  "symptoms": ["fever", "headache"]
+}
+```
+
+Example prediction response shape (scores vary by submitted symptoms):
+
+```json
+{
+  "predictions": [
+    {"condition": "Flu-like illness", "confidence": 0.72},
+    {"condition": "Common cold", "confidence": 0.18},
+    {"condition": "Sinus congestion", "confidence": 0.10}
+  ]
+}
+```
+
+The API returns up to five suggestions. Confidence values are model class
+probabilities between `0` and `1`; they are not a diagnosis or a measure of
+clinical certainty. Errors use one JSON
+shape with a machine-readable code and a safe message. Empty symptom input
+returns `Please enter at least one symptom`; prediction failures return
+`Unable to predict conditions at this time`.
+
+The browser app loads its symptom list from `GET /api/symptoms`, submits
+predictions to `POST /api/predictions`, and uses the save/retrieve endpoints
+when the user chooses to persist or reopen a result. Browser-side validation
+improves usability; the API remains responsible for validating symptoms and
+recomputes predictions before saving.
+
+To try a request from PowerShell while the server is running:
+
+```powershell
+$body = @{ symptoms = @('fever', 'headache') } | ConvertTo-Json
+Invoke-RestMethod -Uri 'http://127.0.0.1:5000/api/predictions' `
+  -Method Post -ContentType 'application/json' -Body $body
+```
+
+## Tests
+
+Run the complete test suite from the project root:
+
+```powershell
+python -m pytest tests/ -v
+```
+
+The API tests use Flask's test client and a temporary SQLite database.
+
+## Project documents
+
+- [Agent guide](./AGENTS.md) — project context, API contract, commands, and
+  implementation boundaries for coding agents.
+- [Changelog](./CHANGELOG.md) — user-visible project changes.
+- [Architecture](./docs/ARCHITECTURE.md) — components and data flows.
+- [Dataset specification](./docs/DATASET.md) — synthetic data schema and
+  generation rules.
+- [Model experiments](./notebooks/01_model_experiments.ipynb) — data checks,
+  plots, and candidate model comparison.
+
 ## Safety and data
 
-The dataset is synthetic and documented. Do not include real patient records
-or claim the model is clinically validated. Scores in the experiment notebook
-describe model fit to synthetic examples only.
-
-
+The dataset and model are synthetic teaching examples, not clinical guidance.
+Do not submit or store real patient information. This local demo has no user
+accounts and is not designed for public deployment or multi-user health data.

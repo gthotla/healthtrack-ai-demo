@@ -1,0 +1,319 @@
+/* HealthTrack AI — Stitch design tokens + layout (no external CDN) */
+:root{
+  --primary:#005147;
+  --on-primary:#FFFFFF;
+  --primary-container:#006B5E;
+  --on-primary-container:#95E8D8;
+  --secondary:#46645E;
+  --on-secondary:#FFFFFF;
+  --secondary-container:#C6E7DE;
+  --on-secondary-container:#183530;
+  --error:#BA1A1A;
+  --on-error:#FFFFFF;
+  --error-container:#FFDAD6;
+  --on-error-container:#93000A;
+  --background:#F7FAF8;
+  --surface:#F7FAF8;
+  --surface-lowest:#FFFFFF;
+  --surface-low:#F1F4F2;
+  --surface-container:#EBEFEC;
+  --on-surface:#181C1B;
+  --on-surface-variant:#3E4946;
+  --outline:#6E7976;
+  --outline-variant:#BEC9C5;
+  --radius-sm:6px;
+  --radius:10px;
+  --radius-md:12px;
+  --radius-lg:16px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-width:320px;
+  background:var(--surface);
+  color:var(--on-surface);
+  font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+button:disabled,input:disabled{cursor:not-allowed; opacity:.6}
+:focus-visible{outline:2px solid var(--primary); outline-offset:2px}
+
+/* Skip link */
+.skip-link{
+  position:absolute; z-index:10; top:.5rem; left:.5rem;
+  padding:.5rem .75rem; background:var(--on-surface); color:#fff; border-radius:6px;
+  transform:translateY(-180%); text-decoration:none; font-size:13px; font-weight:600;
+}
+.skip-link:focus{transform:translateY(0)}
+
+/* Header */
+.stitch-header{
+  width:100%; background:var(--surface-lowest); border-bottom:1px solid var(--outline-variant);
+  position:sticky; top:0; z-index:5;
+}
+.stitch-header-inner{
+  max-width:64rem; margin:0 auto; padding:12px 24px;
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+}
+.stitch-brand{display:inline-flex; align-items:center; gap:8px; font-weight:700}
+.stitch-brand-icon{
+  display:grid; place-items:center; width:28px; height:28px; border-radius:8px;
+  background:var(--primary-container); color:var(--on-primary-container); font-size:16px;
+}
+.stitch-brand-text{font-size:16px; letter-spacing:0; color:var(--on-surface)}
+.stitch-header-actions{display:flex; align-items:center; gap:16px}
+.stitch-header-label{font-size:12px; font-weight:500; color:var(--on-surface-variant)}
+@media(max-width:640px){.stitch-header-label{display:none}}
+.stitch-history-btn{
+  display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 14px;
+  border:1px solid var(--outline-variant); border-radius:10px; background:var(--surface-lowest);
+  color:var(--primary); font-size:13px; font-weight:500; transition:150ms;
+}
+.stitch-history-btn:hover{background:var(--surface-low); border-color:var(--primary)}
+.stitch-count-badge{
+  display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 6px;
+  border-radius:9999px; background:var(--secondary-container); color:var(--on-secondary-container);
+  font-size:12px; font-weight:500;
+}
+.stitch-icon{font-size:14px}
+
+/* Main */
+.stitch-main{
+  width:100%; max-width:48rem; margin:0 auto; padding:32px 24px 48px;
+  display:flex; flex-direction:column; gap:32px;
+}
+@media(max-width:520px){.stitch-main{padding:24px 16px 32px}}
+.stitch-intro{display:flex; flex-direction:column; gap:8px}
+.stitch-headline-lg{margin:0; font-size:28px; line-height:36px; letter-spacing:-.4px; font-weight:700}
+.stitch-headline-md{margin:0; font-size:20px; line-height:28px; letter-spacing:-.2px; font-weight:600}
+.stitch-body-lg{margin:0; font-size:16px; line-height:24px; color:var(--on-surface-variant); max-width:48ch}
+.stitch-body-md{font-size:14px; line-height:20px}
+.stitch-body-sm{font-size:13px; line-height:18px; color:var(--on-surface-variant)}
+.stitch-label{font-size:13px; line-height:18px; font-weight:500; color:var(--on-surface)}
+.stitch-label-muted{font-size:13px; font-weight:500; color:var(--on-surface-variant)}
+.stitch-label-sm{font-size:12px; line-height:16px; font-weight:500; letter-spacing:.1px; color:var(--on-surface-variant)}
+.stitch-title-md{font-size:16px; line-height:24px; font-weight:600; margin:0}
+.stitch-optional{font-weight:400}
+
+/* Card */
+.stitch-card{
+  width:100%; background:var(--surface-lowest); border:1px solid var(--outline-variant);
+  border-radius:12px; padding:20px; box-shadow:0 1px 2px rgba(0,0,0,.05);
+  display:flex; flex-direction:column; gap:20px;
+}
+.stitch-card-footer{
+  display:flex; flex-direction:column; gap:12px; padding-top:16px; border-top:1px solid var(--surface-container);
+}
+@media(min-width:640px){
+  .stitch-card-footer{flex-direction:row; align-items:center; justify-content:space-between}
+}
+.stitch-disclaimer{max-width:28rem; margin:0}
+
+/* Form fields */
+.stitch-field-group{display:flex; flex-direction:column; gap:6px}
+.stitch-input-row{display:flex; flex-direction:column; gap:8px}
+@media(min-width:640px){.stitch-input-row{flex-direction:row; align-items:center}}
+.stitch-input{
+  flex:1; width:100%; min-height:40px; padding:8px 16px; border-radius:10px;
+  border:1px solid var(--outline-variant); background:var(--surface-lowest); color:var(--on-surface);
+  font-size:14px; transition:150ms;
+}
+.stitch-input::placeholder{color:var(--on-surface-variant)}
+.stitch-input:focus{outline:none; border-color:var(--primary); box-shadow:0 0 0 2px rgba(0,81,71,.15)}
+.stitch-input[aria-invalid="true"]{border-color:var(--error); box-shadow:0 0 0 2px rgba(186,26,26,.12)}
+.stitch-hint{font-size:13px; line-height:18px; color:var(--on-surface-variant)}
+
+/* Buttons */
+.stitch-btn-primary{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:40px; padding:0 20px; border-radius:10px; border:1px solid var(--primary);
+  background:var(--primary); color:var(--on-primary); font-size:14px; font-weight:600; transition:150ms;
+}
+.stitch-btn-primary:hover{background:var(--primary-container)}
+.stitch-btn-primary:disabled{opacity:.6}
+.stitch-btn-secondary{
+  display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:0 20px;
+  border-radius:10px; border:1px solid var(--primary); background:var(--surface-lowest);
+  color:var(--primary); font-size:14px; font-weight:600; transition:150ms;
+}
+.stitch-btn-secondary:hover{background:var(--surface-low)}
+.stitch-btn-secondary-icon{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:40px; padding:0 16px; border-radius:10px; border:1px solid var(--outline-variant);
+  background:var(--surface-low); color:var(--primary); font-size:14px; font-weight:600; transition:150ms;
+}
+.stitch-btn-secondary-icon:hover{background:var(--secondary-container); border-color:var(--secondary-container); color:var(--on-secondary-container)}
+.stitch-link-btn{
+  background:transparent; border:0; color:var(--primary); font-size:12px; font-weight:500;
+  text-decoration:underline; text-underline-offset:2px; padding:4px;
+}
+.stitch-icon-btn{
+  display:grid; place-items:center; width:32px; height:32px; border-radius:9999px;
+  border:0; background:transparent; color:var(--on-surface-variant); font-size:18px;
+}
+.stitch-icon-btn:hover{background:var(--surface-container)}
+
+/* Alerts */
+.stitch-alert-error-inline{
+  display:flex; align-items:center; gap:8px; padding:12px 16px; border-radius:12px;
+  background:var(--error-container); color:var(--on-error-container); border:1px solid rgba(186,26,26,.2);
+  font-size:14px; font-weight:600;
+}
+.stitch-alert-error{
+  display:flex; align-items:flex-start; gap:12px; padding:16px; border-radius:12px;
+  background:var(--error-container); color:var(--on-error-container); border:1px solid rgba(186,26,26,.2);
+}
+.stitch-alert-success{
+  display:flex; align-items:center; gap:8px; padding:12px 16px; border-radius:12px;
+  background:var(--secondary-container); color:var(--on-secondary-container);
+}
+.stitch-alert-icon{font-size:16px; flex:0 0 auto}
+.stitch-alert-text{font-size:14px; font-weight:600}
+.stitch-alert-title{font-size:14px; font-weight:600; display:block; margin-bottom:2px}
+.stitch-alert-body{display:flex; flex-direction:column; gap:4px; flex:1}
+
+/* Selected + chips */
+.stitch-selected-section{display:flex; flex-direction:column; gap:8px}
+.stitch-selected-header{display:flex; align-items:center; justify-content:space-between; gap:12px}
+.stitch-chips-wrap{display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-height:36px}
+.stitch-empty-hint{font-size:13px; color:var(--on-surface-variant)}
+.stitch-chip-input{
+  display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:9999px;
+  background:var(--secondary-container); color:var(--on-secondary-container);
+  font-size:13px; font-weight:500;
+}
+.stitch-chip-remove{
+  display:grid; place-items:center; width:16px; height:16px; border-radius:9999px;
+  border:0; background:transparent; color:var(--on-secondary-container); font-size:12px; line-height:1;
+}
+.stitch-chip-remove:hover{opacity:.7}
+.stitch-chip-action{
+  display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:9999px;
+  background:var(--surface-low); color:var(--on-surface-variant); border:1px solid var(--outline-variant);
+  font-size:13px; font-weight:500; transition:150ms;
+}
+.stitch-chip-action:hover{background:var(--secondary-container); color:var(--on-secondary-container); border-color:var(--secondary-container)}
+.stitch-chip-action.is-selected{background:var(--secondary-container); color:var(--on-secondary-container); border-color:var(--secondary-container)}
+.stitch-chip-filter{
+  display:inline-flex; align-items:center; padding:6px 12px; border-radius:9999px;
+  background:var(--surface-low); color:var(--on-surface-variant); border:1px solid var(--outline-variant);
+  font-size:13px; font-weight:500; transition:150ms;
+}
+.stitch-chip-filter.is-selected{background:var(--secondary-container); color:var(--on-secondary-container); border-color:var(--secondary-container)}
+.stitch-chip-filter:hover{background:var(--secondary-container); color:var(--on-secondary-container)}
+.stitch-divider-section{display:flex; flex-direction:column; gap:8px; padding-top:12px; border-top:1px solid var(--surface-container)}
+
+/* Results */
+.stitch-results-section{display:flex; flex-direction:column; gap:16px}
+.stitch-results-header{display:flex; align-items:center; justify-content:space-between; gap:12px}
+.stitch-results-list{display:flex; flex-direction:column; gap:16px}
+.stitch-result-row{display:flex; flex-direction:column; gap:6px; padding-bottom:16px; border-bottom:1px solid var(--surface-container)}
+.stitch-result-row:last-child{padding-bottom:0; border-bottom:0}
+.stitch-result-top{display:flex; align-items:center; justify-content:space-between; gap:12px}
+.stitch-result-name{font-size:16px; font-weight:600; color:var(--on-surface)}
+.stitch-result-pct{font-size:14px; font-weight:600; color:var(--on-surface); font-variant-numeric:tabular-nums}
+.stitch-progress{width:100%; height:10px; border-radius:9999px; background:var(--surface-container); overflow:hidden}
+.stitch-progress-fill{height:100%; border-radius:9999px; background:var(--primary-container); transition:width 220ms ease-out}
+.stitch-progress-fill.low{opacity:.6}
+.stitch-progress-fill.lower{opacity:.4}
+.stitch-results-actions{display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:12px}
+
+/* Error section */
+.stitch-error-section{display:flex; flex-direction:column; gap:12px}
+.stitch-error-actions{display:flex; flex-direction:column; gap:12px; padding-top:12px; border-top:1px solid var(--surface-container)}
+@media(min-width:640px){
+  .stitch-error-actions{flex-direction:row; align-items:center; justify-content:space-between}
+}
+.stitch-actions-row{display:flex; gap:12px; flex-shrink:0}
+
+/* History */
+.stitch-history-panel{gap:12px}
+.stitch-history-header{display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:12px; border-bottom:1px solid var(--surface-container)}
+.stitch-history-title{display:flex; align-items:center; gap:8px}
+.stitch-history-actions{display:flex; align-items:center; gap:8px}
+.stitch-history-list{display:flex; flex-direction:column; gap:8px}
+.stitch-history-row{
+  display:flex; flex-direction:column; gap:8px; padding:12px; border-radius:10px;
+  background:var(--surface-low); border:1px solid var(--surface-container);
+}
+@media(min-width:640px){
+  .stitch-history-row{flex-direction:row; align-items:center; justify-content:space-between}
+}
+.stitch-history-meta{font-size:13px; color:var(--on-surface-variant)}
+.stitch-history-chips{display:flex; flex-wrap:wrap; gap:6px}
+.stitch-history-chip{padding:4px 8px; border-radius:9999px; background:var(--secondary-container); color:var(--on-secondary-container); font-size:12px; font-weight:500}
+.stitch-history-saved{padding:4px 8px; border-radius:9999px; background:var(--primary); color:var(--on-primary); font-size:12px; font-weight:500}
+.stitch-load-btn{
+  display:inline-flex; align-items:center; justify-content:center; min-height:36px; padding:0 14px;
+  border-radius:10px; border:1px solid var(--outline-variant); background:var(--surface-lowest);
+  color:var(--primary); font-size:13px; font-weight:500; transition:150ms; flex-shrink:0;
+}
+.stitch-load-btn:hover{border-color:var(--primary); background:var(--surface-low)}
+
+/* History dedicated page */
+.stitch-history-toolbar{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:12px 0; border-bottom:1px solid var(--surface-container);
+}
+.stitch-history-toolbar-actions{display:flex; align-items:center; gap:12px}
+.stitch-history-page{display:flex; flex-direction:column; gap:12px}
+.stitch-history-card{
+  background:var(--surface-lowest); border:1px solid var(--outline-variant);
+  border-radius:12px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,.05);
+}
+.stitch-history-summary{
+  display:flex; flex-direction:column; gap:10px; width:100%; text-align:left;
+  padding:16px; background:var(--surface-low); border:0; cursor:pointer; transition:150ms;
+}
+.stitch-history-summary:hover{background:#E8EEEB}
+.stitch-history-summary-top{display:flex; align-items:flex-start; justify-content:space-between; gap:12px}
+.stitch-history-summary-meta{display:flex; flex-direction:column; gap:8px; flex:1; min-width:0}
+.stitch-history-chev{
+  display:grid; place-items:center; width:36px; height:36px; flex:0 0 auto;
+  border-radius:9999px; border:1px solid var(--outline-variant); background:var(--surface-lowest);
+  color:var(--primary); font-size:16px; transition:transform 180ms ease, background 150ms;
+}
+.stitch-history-card.is-open .stitch-history-chev{transform:rotate(180deg); background:var(--secondary-container); border-color:var(--secondary-container); color:var(--on-secondary-container)}
+.stitch-history-details{padding:16px; background:var(--surface-lowest); border-top:1px solid var(--surface-container)}
+.stitch-history-details .stitch-results-list{gap:14px}
+.stitch-history-details-actions{display:flex; gap:10px; justify-content:flex-end; margin-top:14px}
+.stitch-chevron{transition:transform 180ms}
+
+/* Suggestions dropdown */
+.stitch-field-autocomplete{position:relative}
+.stitch-suggestions{
+  position:absolute; top:100%; left:0; right:92px; z-index:20;
+  margin-top:6px; max-height:220px; overflow:auto;
+  background:var(--surface-lowest); border:1px solid var(--outline-variant); border-radius:10px;
+  box-shadow:0 8px 24px rgba(0,0,0,.08); padding:6px; display:flex; flex-direction:column; gap:2px;
+}
+@media(max-width:640px){.stitch-suggestions{right:0}}
+.stitch-suggestion-item{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  width:100%; padding:9px 12px; border-radius:8px; border:0; background:transparent;
+  color:var(--on-surface); font-size:13px; font-weight:500; text-align:left; transition:80ms;
+}
+.stitch-suggestion-item:hover,.stitch-suggestion-item.is-active{
+  background:var(--secondary-container); color:var(--on-secondary-container);
+}
+.stitch-suggestion-item .stitch-suggest-hint{font-size:12px; color:var(--on-surface-variant); font-weight:400}
+.stitch-suggestion-item.is-active .stitch-suggest-hint{color:var(--on-secondary-container)}
+.stitch-suggestions-empty{padding:10px 12px; font-size:13px; color:var(--on-surface-variant)}
+
+/* Footer */
+.stitch-footer{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  max-width:64rem; margin:0 auto; padding:16px 24px; border-top:1px solid var(--outline-variant);
+  background:var(--surface-lowest); color:var(--on-surface-variant); font-size:12px;
+}
+@media(max-width:640px){
+  .stitch-footer{flex-direction:column; align-items:flex-start}
+}
+.flex-1{flex:1}
+.tabular-nums{font-variant-numeric:tabular-nums}

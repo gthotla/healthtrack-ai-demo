@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Organize selected symptoms and view educational, model-generated suggestions.">
+    <meta name="theme-color" content="#F7FAF8">
+    <title>HealthTrack AI — symptom checker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#symptom-form">Skip to symptom form</a>
+
+    <!-- Header — Stitch spec -->
+    <header class="stitch-header">
+      <div class="stitch-header-inner">
+        <div class="stitch-brand">
+          <span class="stitch-brand-icon" aria-hidden="true">♥</span>
+          <span class="stitch-brand-text">HealthTrack AI</span>
+        </div>
+        <div class="stitch-header-actions">
+          <span class="stitch-header-label">Symptom Checker</span>
+          <a id="history-toggle-btn" href="/history" class="stitch-history-btn" aria-label="View recent symptom queries">
+            <span aria-hidden="true" class="stitch-icon">◷</span>
+            <span>History</span>
+            <span id="history-count" class="stitch-count-badge">0</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="stitch-main">
+      <!-- Intro -->
+      <section class="stitch-intro">
+        <h1 class="stitch-headline-lg">What symptoms are you experiencing?</h1>
+        <p class="stitch-body-lg">Add one or more symptoms below to see potential health conditions ranked by model confidence.</p>
+      </section>
+
+      <!-- Symptom Input Card — Stitch symptom_input_form -->
+      <article class="stitch-card">
+        <form id="symptom-form" novalidate>
+          <!-- Input Field + Add Button -->
+          <div class="stitch-field-group stitch-field-autocomplete">
+            <label for="symptom-input" class="stitch-label">Enter a symptom</label>
+            <div class="stitch-input-row">
+              <input id="symptom-input" type="text" placeholder="e.g., fever, dry cough, headache" aria-describedby="symptom-hint" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="symptom-suggestions" class="stitch-input">
+              <button id="add-symptom-btn" type="button" class="stitch-btn-secondary-icon">
+                <span aria-hidden="true">+</span><span>Add</span>
+              </button>
+            </div>
+            <div id="symptom-suggestions" class="stitch-suggestions" hidden role="listbox" aria-label="Matching symptoms"></div>
+            <span id="symptom-hint" class="stitch-hint">Press Enter or click Add after each symptom.</span>
+          </div>
+
+          <!-- Inline Validation Error — exact required message -->
+          <div id="validation-error" role="alert" class="stitch-alert-error-inline" hidden>
+            <span aria-hidden="true" class="stitch-alert-icon">!</span>
+            <span class="stitch-alert-text">Please enter at least one symptom</span>
+          </div>
+          <!-- Legacy error element for test compatibility -->
+          <p id="symptom-error" role="alert" hidden></p>
+          <!-- Legacy search/groups hidden but present for compatibility -->
+          <div hidden>
+            <input id="symptom-search" type="search" autocomplete="off">
+            <div id="symptom-groups" aria-busy="false"></div>
+            <span id="selected-count" aria-live="polite">0 selected</span>
+            <button id="clear-selection" type="button" hidden></button>
+            <button id="predict-button" type="button" hidden></button>
+            <span id="predict-button-label" hidden></span>
+            <div id="symptom-load-error" hidden></div>
+            <button id="retry-symptoms" type="button" hidden></button>
+          </div>
+
+          <!-- Selected Symptoms List -->
+          <div class="stitch-selected-section">
+            <div class="stitch-selected-header">
+              <span class="stitch-label-muted">Selected symptoms (<span id="symptom-count" class="tabular-nums">0</span>)</span>
+              <button id="clear-all-btn" type="button" class="stitch-link-btn">Clear all</button>
+            </div>
+            <div id="selected-symptoms" class="stitch-chips-wrap">
+              <span class="stitch-empty-hint">No symptoms selected yet.</span>
+            </div>
+          </div>
+
+          <!-- Quick-Add Common Symptoms -->
+          <div class="stitch-divider-section">
+            <span class="stitch-label-muted">Common symptoms</span>
+            <div id="quick-symptoms" class="stitch-chips-wrap">
+              <!-- populated by JS from real symptom catalog -->
+            </div>
+          </div>
+
+          <!-- Optional Severity Context -->
+          <div class="stitch-divider-section">
+            <span class="stitch-label-muted">Severity <span class="stitch-optional">(optional)</span></span>
+            <div id="severity-group" class="stitch-chips-wrap" role="group" aria-label="Symptom severity">
+              <button type="button" data-severity="Mild" aria-pressed="false" class="stitch-chip-filter">Mild</button>
+              <button type="button" data-severity="Moderate" aria-pressed="true" class="stitch-chip-filter is-selected">Moderate</button>
+              <button type="button" data-severity="Severe" aria-pressed="false" class="stitch-chip-filter">Severe</button>
+            </div>
+          </div>
+
+          <!-- Form Footer -->
+          <footer class="stitch-card-footer">
+            <p class="stitch-body-sm stitch-disclaimer">Not medical advice. Suggestions come from a model trained on mock data. Please see a healthcare provider.</p>
+            <button id="analyze-btn" type="submit" class="stitch-btn-primary">Analyze symptoms</button>
+          </footer>
+        </form>
+      </article>
+
+      <!-- Inline Prediction Results View — Stitch prediction_results -->
+      <section id="live-results-section" class="stitch-results-section" hidden aria-live="polite">
+        <div class="stitch-results-header">
+          <h2 class="stitch-headline-md">Possible conditions</h2>
+          <span id="live-results-severity" class="stitch-label-sm"></span>
+        </div>
+
+        <article class="stitch-card">
+          <div id="live-results-list" class="stitch-results-list"></div>
+        </article>
+
+        <p class="stitch-body-sm">Confidence is the model's probability, not a diagnosis.</p>
+
+        <div id="live-save-banner" role="status" class="stitch-alert-success" hidden>
+          <span aria-hidden="true" class="stitch-alert-icon">✓</span>
+          <span class="stitch-body-md flex-1">Results saved to your local summary.</span>
+        </div>
+
+        <div class="stitch-results-actions">
+          <button id="live-check-again-btn" type="button" class="stitch-btn-secondary">Check again</button>
+          <button id="live-save-btn" type="button" class="stitch-btn-primary">Save results</button>
+        </div>
+
+        <!-- Hidden legacy results elements for test compatibility -->
+        <div hidden>
+          <p id="results-summary" role="status">Your suggestions will appear here.</p>
+          <div id="results-empty"></div>
+          <div id="results-content" hidden><ol id="prediction-list"></ol></div>
+          <div id="result-error" role="alert" hidden></div>
+          <button id="save-result" type="button" hidden></button>
+          <div id="saved-reference" hidden><input id="saved-result-id" type="text" readonly><button id="copy-result-id" type="button" hidden></button></div>
+          <p id="save-status" role="status"></p>
+          <div class="saved-lookup"><form id="retrieve-form"><input id="retrieve-id" type="text"><button id="retrieve-button" type="submit" hidden></button></form></div>
+        </div>
+      </section>
+
+      <!-- Inline Model Prediction Failure View — Stitch error_validation_states -->
+      <section id="live-error-section" class="stitch-error-section" hidden aria-live="assertive">
+        <div role="alert" class="stitch-alert-error">
+          <span aria-hidden="true" class="stitch-alert-icon">!</span>
+          <div class="stitch-alert-body">
+            <span class="stitch-alert-title">Unable to predict conditions at this time</span>
+            <span class="stitch-body-sm">The model could not match your symptoms to a condition in the dataset. Try editing your symptoms or retrying in a moment.</span>
+          </div>
+        </div>
+        <div class="stitch-error-actions">
+          <p class="stitch-body-sm">If symptoms are severe or worsening, please contact a healthcare provider directly.</p>
+          <div class="stitch-actions-row">
+            <button id="error-edit-btn" type="button" class="stitch-btn-secondary">Edit symptoms</button>
+            <button id="error-retry-btn" type="button" class="stitch-btn-primary">Try again</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Loading state for symptom catalog -->
+      <div id="catalog-loading" class="stitch-body-sm" role="status" aria-live="polite" hidden>Loading symptoms…</div>
+    </main>
+
+    <footer class="stitch-footer">
+      <span>HealthTrack AI — Educational demo</span>
+      <span>Use this demo to prepare for a clinician conversation, not replace one.</span>
+    </footer>
+
+    <noscript><p class="stitch-alert-error">Enable JavaScript to use the symptom form.</p></noscript>
+  </body>
+</html>
