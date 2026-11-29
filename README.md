@@ -26,7 +26,7 @@ python model/train.py
 
 The script fits the Jaccard KNN selected in the model notebook using the
 complete synthetic dataset and writes the model and metadata under
-`model/artifacts/`. To recreate the dataset first, run
+`model/artifacts/`. Metrics (5-fold CV, 720 rows): `knn_jaccard 0.953` > `random_forest 0.934` > `logistic_regression 0.939` > `multinomial_nb 0.941` > `rbf_svc 0.948` (holdout macro-F1 0.938); see `model/artifacts/metrics.json` and `notebooks/01_model_experiments.ipynb`. To recreate the dataset first, run
 `python model/generate_dataset.py`. The notebook is for comparing model
 approaches and reviewing the data; running it is not required to start the API.
 

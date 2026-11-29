@@ -267,3 +267,20 @@ def test_symptom_catalog_returns_safe_error_when_artifacts_are_missing(tmp_path)
         "prediction_unavailable",
         "Unable to predict conditions at this time",
     )
+
+
+def test_history_page_returns_html(client):
+    response = client.get("/history")
+
+    assert response.status_code == 200
+    assert response.mimetype == "text/html"
+    assert "Recent symptom queries" in response.get_data(as_text=True)
+    assert 'id="history-list-page"' in response.get_data(as_text=True)
+
+
+def test_frontend_serves_split_history_asset(client):
+    script = client.get("/static/history.js")
+
+    assert script.status_code == 200
+    assert script.mimetype == "application/javascript"
+    assert "stitch-history-card" in script.get_data(as_text=True)

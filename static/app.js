@@ -41,19 +41,13 @@
     errorSection: document.getElementById("live-error-section"),
     errorEditBtn: document.getElementById("error-edit-btn"),
     errorRetryBtn: document.getElementById("error-retry-btn"),
-    // history (index legacy + dedicated page)
+    // history badge (checker page)
     historyToggle: document.getElementById("history-toggle-btn"),
     historyPanel: document.getElementById("history-panel"),
     historyList: document.getElementById("history-list"),
     historyCount: document.getElementById("history-count"),
     clearHistory: document.getElementById("clear-history-btn"),
     closeHistory: document.getElementById("close-history-btn"),
-    // dedicated history page
-    historyCountPage: document.getElementById("history-count-page"),
-    historyListPage: document.getElementById("history-list-page"),
-    historyEmpty: document.getElementById("history-empty"),
-    clearHistoryPage: document.getElementById("clear-history-btn-page"),
-    isHistoryPage: !!document.getElementById("history-page"),
     catalogLoading: document.getElementById("catalog-loading"),
     // legacy hidden (for compatibility safe access)
     legacySelectedCount: document.getElementById("selected-count"),
@@ -417,224 +411,19 @@
     }
   }
 
-  // ——— History ———
-  function buildProbabilityRows(predictions) {
-    // returns fragment with bars; predictions is array {condition, confidence} — only top 3
-    const frag = document.createDocumentFragment();
-    const list = document.createElement("div");
-    list.className = "stitch-results-list";
-    (predictions || []).slice(0, 3).forEach((pred, idx) => {
-      const row = document.createElement("div");
-      row.className = "stitch-result-row";
-      const top = document.createElement("div");
-      top.className = "stitch-result-top";
-      const name = document.createElement("span");
-      name.className = "stitch-result-name";
-      name.textContent = pred.condition;
-      const pct = document.createElement("span");
-      pct.className = "stitch-result-pct";
-      const score = Math.round(Number(pred.confidence) * 100);
-      pct.textContent = (Number.isFinite(score) ? score : 0) + "%";
-      top.append(name, pct);
-      const track = document.createElement("div");
-      track.className = "stitch-progress";
-      track.setAttribute("role", "progressbar");
-      track.setAttribute("aria-valuenow", String(score));
-      track.setAttribute("aria-valuemin", "0");
-      track.setAttribute("aria-valuemax", "100");
-      track.setAttribute("aria-label", pred.condition + " confidence " + score + "%");
-      const fill = document.createElement("div");
-      fill.className = "stitch-progress-fill" + (idx === 2 ? " low" : "");
-      fill.style.width = score + "%";
-      track.append(fill);
-      row.append(top, track);
-      list.append(row);
-    });
-    frag.append(list);
-    return frag;
-  }
-
+  // ——— History badge ———
   function renderHistory() {
-    // update all count badges
     if (el.historyCount) setText(el.historyCount, String(state.history.length));
-    if (el.historyCountPage) setText(el.historyCountPage, String(state.history.length));
-
-    // legacy inline panel (index page no longer has it, but keep for compat if present)
-    if (el.historyList && el.historyList.id === "history-list" && !el.isHistoryPage) {
-      el.historyList.replaceChildren();
-      if (state.history.length === 0) {
-        const empty = document.createElement("p");
-        empty.className = "stitch-body-sm";
-        empty.textContent = "No past symptom queries yet.";
-        el.historyList.append(empty);
-      } else {
-        // old Load query rendering removed — now separate page does dropdown
-        state.history.forEach((entry) => {
-          const row = document.createElement("div");
-          row.className = "stitch-history-row";
-          const left = document.createElement("div");
-          left.style.display = "flex";
-          left.style.flexDirection = "column";
-          left.style.gap = "6px";
-          const chipsRow = document.createElement("div");
-          chipsRow.className = "stitch-history-chips";
-          (entry.symptoms || []).forEach((sym) => {
-            const chip = document.createElement("span");
-            chip.className = "stitch-history-chip";
-            chip.textContent = displayName(sym);
-            chipsRow.append(chip);
-          });
-          if (entry.saved) {
-            const badge = document.createElement("span");
-            badge.className = "stitch-history-saved";
-            badge.textContent = "Saved";
-            chipsRow.append(badge);
-          }
-          const meta = document.createElement("span");
-          meta.className = "stitch-history-meta";
-          const topCond = entry.topCondition || "";
-          meta.textContent = (topCond ? topCond + " · " : "") + (entry.timestamp || "");
-          left.append(chipsRow, meta);
-          const note = document.createElement("span");
-          note.className = "stitch-body-sm";
-          note.textContent = "View on History page →";
-          row.append(left, note);
-          el.historyList.append(row);
-        });
-      }
-    }
-
-    // dedicated history page with dropdown + up/down arrow showing probabilities
-    if (el.historyListPage) {
-      el.historyListPage.replaceChildren();
-      if (el.historyEmpty) el.historyEmpty.hidden = state.history.length !== 0;
-      if (state.history.length === 0) return;
-
-      state.history.forEach((entry, entryIdx) => {
-        const card = document.createElement("div");
-        card.className = "stitch-history-card";
-        card.dataset.entryId = entry.id || String(entryIdx);
-
-        // summary button (dropdown)
-        const summary = document.createElement("button");
-        summary.type = "button";
-        summary.className = "stitch-history-summary";
-        summary.setAttribute("aria-expanded", "false");
-        summary.setAttribute("aria-controls", "history-details-" + entryIdx);
-
-        const topRow = document.createElement("div");
-        topRow.className = "stitch-history-summary-top";
-
-        const metaWrap = document.createElement("div");
-        metaWrap.className = "stitch-history-summary-meta";
-
-        const chipsRow = document.createElement("div");
-        chipsRow.className = "stitch-history-chips";
-        (entry.symptoms || []).forEach((sym) => {
-          const chip = document.createElement("span");
-          chip.className = "stitch-history-chip";
-          chip.textContent = displayName(sym);
-          chipsRow.append(chip);
-        });
-        if (entry.saved) {
-          const badge = document.createElement("span");
-          badge.className = "stitch-history-saved";
-          badge.textContent = "Saved";
-          chipsRow.append(badge);
-        }
-
-        const meta = document.createElement("span");
-        meta.className = "stitch-history-meta";
-        const topCond = entry.topCondition || "";
-        meta.textContent = (topCond ? topCond + " · " : "") + (entry.timestamp || "") + (entry.severity ? " · " + entry.severity : "");
-
-        metaWrap.append(chipsRow, meta);
-
-        const chev = document.createElement("span");
-        chev.className = "stitch-history-chev";
-        chev.setAttribute("aria-hidden", "true");
-        chev.textContent = "∨";
-
-        topRow.append(metaWrap, chev);
-        summary.append(topRow);
-
-        // details (hidden until expanded) — probability bars
-        const details = document.createElement("div");
-        details.id = "history-details-" + entryIdx;
-        details.className = "stitch-history-details";
-        details.hidden = true;
-
-        // build probability view
-        const preds = Array.isArray(entry.predictions) && entry.predictions.length ? entry.predictions : null;
-        if (preds) {
-          details.append(buildProbabilityRows(preds));
-        } else if (entry.saved && entry.id) {
-          const loading = document.createElement("p");
-          loading.className = "stitch-body-sm";
-          loading.textContent = "Loading probabilities…";
-          details.append(loading);
-          // lazy fetch saved result for legacy entries without predictions
-          requestJson("/api/results/" + encodeURIComponent(entry.id)).then((saved) => {
-            const savedPreds = saved.predictions;
-            entry.predictions = savedPreds;
-            saveHistory();
-            details.replaceChildren();
-            details.append(buildProbabilityRows(savedPreds));
-          }).catch(() => {
-            loading.textContent = "Probabilities unavailable for this query.";
-          });
-        } else {
-          const fallback = document.createElement("p");
-          fallback.className = "stitch-body-sm";
-          fallback.textContent = entry.topCondition ? entry.topCondition : "No probability data for this query.";
-          details.append(fallback);
-        }
-
-        // actions inside details: reload in checker, expand arrow already handled
-        const actions = document.createElement("div");
-        actions.className = "stitch-history-details-actions";
-        const reloadBtn = document.createElement("a");
-        reloadBtn.href = "/";
-        reloadBtn.className = "stitch-btn-primary";
-        reloadBtn.style.textDecoration = "none";
-        reloadBtn.textContent = "Load in checker";
-        reloadBtn.addEventListener("click", (e) => {
-          e.preventDefault();
-          // persist selection and navigate to index
-          try { localStorage.setItem("healthtrack_pending_query", JSON.stringify(entry)); } catch {}
-          window.location.href = "/";
-        });
-        const toggleLabel = document.createElement("span");
-        toggleLabel.className = "stitch-body-sm";
-        toggleLabel.textContent = "Click header to collapse ▲";
-        actions.append(toggleLabel, reloadBtn);
-        details.append(actions);
-
-        summary.addEventListener("click", () => {
-          const isOpen = summary.getAttribute("aria-expanded") === "true";
-          summary.setAttribute("aria-expanded", isOpen ? "false" : "true");
-          card.classList.toggle("is-open", !isOpen);
-          chev.textContent = !isOpen ? "∧" : "∨";
-          details.hidden = isOpen;
-          if (!isOpen) details.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        });
-
-        card.append(summary, details);
-        el.historyListPage.append(card);
-      });
-    }
   }
-
   function setHistoryOpen(open) {
     if (!el.historyPanel || !el.historyToggle) return;
-    // only relevant when panel exists (no longer on index)
-    if (el.historyPanel.hidden === undefined && !el.historyPanel) return;
+    if (!el.historyPanel || el.historyToggle.tagName !== "BUTTON") return;
     if (open) {
       showSection(el.historyPanel);
-      if (el.historyToggle.setAttribute) el.historyToggle.setAttribute("aria-expanded", "true");
+      el.historyToggle.setAttribute("aria-expanded", "true");
     } else {
       hideSection(el.historyPanel);
-      if (el.historyToggle.setAttribute) el.historyToggle.setAttribute("aria-expanded", "false");
+      el.historyToggle.setAttribute("aria-expanded", "false");
     }
   }
 
@@ -927,13 +716,6 @@
       renderHistory();
     });
   }
-  if (el.clearHistoryPage) {
-    el.clearHistoryPage.addEventListener("click", () => {
-      state.history = [];
-      saveHistory();
-      renderHistory();
-    });
-  }
 
   // Legacy retrieve form support
   const legacyRetrieveForm = document.getElementById("retrieve-form");
@@ -978,16 +760,11 @@
     return false;
   }
 
-  // Init
+  // Init (checker page only — history is in history.js)
   async function initialize() {
     loadHistory();
     renderHistory();
     initSeverity();
-    // history dedicated page: no need to load symptoms catalog
-    if (el.isHistoryPage) {
-      // still update counts, no catalog needed
-      return;
-    }
     const loaded = await loadSymptoms();
     if (!loaded) return;
     if (consumePendingQuery()) return;
