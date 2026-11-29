@@ -83,7 +83,7 @@ failed.
 | `templates/` | Server-rendered form, result, and saved-result views |
 | `static/` | Small browser-side interactions and visual styling |
 | `tests/` | Unit and Flask test-client acceptance coverage |
-| `docs/` | Architecture, model card, test plan, and demo checklist |
+| `docs/` | Architecture and synthetic dataset specification |
 
 ## Intended safeguards
 
