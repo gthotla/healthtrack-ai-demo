@@ -36,10 +36,8 @@ Start the application:
 python -m flask --app healthtrack run --debug
 ```
 
-Open `http://127.0.0.1:5000` to use the browser app. Select symptoms and choose
-**See possible conditions** to view up to five suggestions. Use **Save these
-results** to store a result locally; the generated result ID can be used to
-reopen it later. The API is also available at the endpoints below.
+Open `http://127.0.0.1:5000` to use the browser app. Type a symptom (autocomplete suggests matching symptoms below), press Enter or click **Add** for each symptom, then choose
+**Analyze symptoms** to view the top three suggestions. Use **Save results** to store a result locally; view past queries on **History** at `http://127.0.0.1:5000/history` — each entry expands with a ∨/∧ dropdown to show its three probabilities. The API is also available at the endpoints below.
 
 Saved results are stored locally in `instance/healthtrack.sqlite3`. Both model
 artifacts and the SQLite database are generated locally and ignored by Git.
@@ -77,7 +75,7 @@ Example prediction response shape (scores vary by submitted symptoms):
 }
 ```
 
-The API returns up to five suggestions. Confidence values are model class
+The API returns up to five ranked suggestions, but the browser renders the top three. Confidence values are model class
 probabilities between `0` and `1`; they are not a diagnosis or a measure of
 clinical certainty. Errors use one JSON
 shape with a machine-readable code and a safe message. Empty symptom input
@@ -118,6 +116,23 @@ The API tests use Flask's test client and a temporary SQLite database.
   generation rules.
 - [Model experiments](./notebooks/01_model_experiments.ipynb) — data checks,
   plots, and candidate model comparison.
+
+## AI usage
+
+This project used AI tools with human verification for every AI-assisted change. All AI-generated code was run, tested, and edited before committing.
+
+- **Stitch by Google (UI/UX designs):** Used for the Stitch `healthtrack_ai_symptom_checker` specs (`symptom_input_form`, `prediction_results`, `error_validation_states` HTML/Tailwind snapshots). Applied tokens (primary `#005147`, secondary-container `#C6E7DE`, error `#BA1A1A`, Inter) and layouts (header, input+Add, chips, severity, History panel/card, error alerts). Verified/changed: removed `cdn.tailwindcss.com` external script and Google Fonts CDN, rewrote as local `static/app.css` with no external requests; kept exact required messages `Please enter at least one symptom` / `Unable to predict conditions at this time`; wired specs to real `GET /api/symptoms` + `POST /api/predictions` + `POST /api/results` instead of Stitch mock `CONDITION_PROFILES`; kept DOM rendering safe via `textContent` and kept synthetic-data disclaimer visible.
+
+- **Claude AI (research & brainstorming):** Used for problem-statement research, brainstorming flows, finding relevant resources and prior work, and comparing presentation of ranked conditions vs diagnosis. Verified: cross-checked `docs/DATASET.md`/`docs/ARCHITECTURE.md` and `SPEC.md` Must/Should items; kept equal-class synthetic data and explicit non-diagnosis disclaimer per `AGENTS.md`.
+
+- **GitHub Copilot (GPT/Luna model) (initial setup & configuration, model training help):** Used for initial repo scaffold, `requirements.txt` setup, `model/generate_dataset.py` and `model/train.py` Jaccard KNN drafting (`n_neighbors=5, weights=distance, metric=jaccard, algorithm=brute`). Verified/changed: aligned `MODEL_PARAMETERS` in `model/train.py:18` with `notebooks/01_model_experiments.ipynb` candidate, ensured `model.joblib`/`symptoms.json`/`labels.json` load in `healthtrack/predictor.py:78`, ran `python model/generate_dataset.py` + `python model/train.py` and `python -m pytest tests/test_train_model.py`.
+
+- **OpenCode (Muse Spark 1.2 Contributor) (application development — majority of current build):** Developed the full Flask application and frontend integration:
+  * Backend: `healthtrack/__init__.py` app factory + `GET /` + `GET /history`, `healthtrack/api.py` validation/normalization (`_validated_symptoms`, exact error codes 400/415/422/503), `healthtrack/predictor.py` Jaccard feature vectors + `PredictionUnavailable` handling without leaking paths, `healthtrack/storage.py` SQLite with parameterized SQL + UUIDs, security headers `X-Content-Type-Options`/`X-Frame-Options`.
+  * Frontend: rewrote `templates/index.html` + `templates/history.html` and `static/app.css`/`static/app.js` to Stitch spec — added live autocomplete dropdown (`symptom-suggestions` filtered on `GET /api/symptoms`), multi-symptom chips, quick-add chips, severity group, moved `Recent queries` to dedicated `/history` page with expandable `∨/∧` cards showing 3 probability bars (replaced `Load query` button), limited display to top 3 (`slice(0,3)`), preserved exact error messages and synthetic disclaimer.
+  * Testing & hygiene: added/updated `tests/test_api.py` (Flask test client, success/validation/404/503 + recompute-save), `test_predictor.py`, `test_generate_dataset.py`; ran `python -m pytest tests/ -v` (26 passed), manual `curl`/`Invoke-RestMethod` checks for `/api/health`/`/api/predictions`/`/api/results`, verified no symptom logging and safe error shapes. All AI-generated changes were reviewed, edited for `AGENTS.md` contract compliance, and tested before commit (e.g., fixed single-symptom restriction, ensured `git status` keeps `model/artifacts/` ignored and regenerable).
+
+No real patient data was used; all training data is synthetic from `model/generate_dataset.py` (seed 42).
 
 ## Safety and data
 
