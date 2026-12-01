@@ -130,7 +130,7 @@ def write_dataset(
     fieldnames = [*SYMPTOMS, "prognosis"]
 
     with path.open("w", newline="", encoding="utf-8") as output:
-        writer = csv.DictWriter(output, fieldnames=fieldnames)
+        writer = csv.DictWriter(output, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
         writer.writerows(generate_rows(rows_per_condition, seed))
 
