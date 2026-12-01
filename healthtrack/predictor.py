@@ -61,7 +61,7 @@ class SymptomPredictor:
         ):
             raise PredictionUnavailable("Model returned invalid probabilities")
 
-        ranked_indices = np.argsort(probabilities)[::-1][:5]
+        ranked_indices = np.argsort(probabilities)[::-1][:3]
         return [
             {
                 "condition": self._labels[index],

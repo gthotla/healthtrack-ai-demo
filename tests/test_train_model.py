@@ -27,6 +27,6 @@ def test_training_script_exports_artifacts_usable_by_predictor(tmp_path):
 
     predictions = SymptomPredictor(tmp_path).predict(["fever", "headache"])
 
-    assert len(predictions) == 5
+    assert len(predictions) == 3
     assert all(0 <= item["confidence"] <= 1 for item in predictions)
 

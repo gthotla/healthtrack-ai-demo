@@ -61,7 +61,7 @@ def _make_predictions(symptoms: list[str]) -> list[dict[str, str | float]]:
     predictions = predictor.predict(symptoms)
     if not isinstance(predictions, list) or len(predictions) < 3:
         raise PredictionUnavailable("The model returned fewer than three predictions")
-    return predictions[:5]
+    return predictions[:3]
 
 
 @api.get("/api/health")
