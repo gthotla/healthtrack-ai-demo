@@ -80,7 +80,7 @@ def test_home_page_serves_frontend_assets(client):
     assert stylesheet.status_code == 200
     assert stylesheet.mimetype == "text/css"
     assert script.status_code == 200
-    assert script.mimetype == "application/javascript"
+    assert script.mimetype in ("application/javascript", "text/javascript")
 
 
 def test_symptoms_endpoint_returns_sorted_model_features(client):
@@ -282,5 +282,5 @@ def test_frontend_serves_split_history_asset(client):
     script = client.get("/static/history.js")
 
     assert script.status_code == 200
-    assert script.mimetype == "application/javascript"
+    assert script.mimetype in ("application/javascript", "text/javascript")
     assert "stitch-history-card" in script.get_data(as_text=True)
