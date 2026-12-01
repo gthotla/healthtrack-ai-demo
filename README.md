@@ -1,5 +1,7 @@
 # HealthTrack AI Demo
 
+![CI](https://github.com/gthotla/healthtrack-ai-demo/actions/workflows/ci.yml/badge.svg)
+
 A learning prototype that turns selected symptoms into ranked condition
 suggestions using a locally loaded model. It is intended to help organize
 symptoms before speaking with a healthcare professional; it is not a diagnosis
@@ -120,6 +122,10 @@ python -m pytest tests/ -v
 ```
 
 The API tests use Flask's test client and a temporary SQLite database.
+
+## Continuous integration
+
+GitHub Actions runs on every push and pull request (`.github/workflows/ci.yml` on `ubuntu-latest`, Python 3.11). It installs dependencies from `requirements.txt`, generates the synthetic dataset (`python model/generate_dataset.py`), trains the model (`python model/train.py`), and runs `python -m pytest tests/ -v`. The `model/artifacts/` directory is gitignored, so CI trains from scratch on each run — proving the repository works from a clean clone.
 
 ## Project documents
 
